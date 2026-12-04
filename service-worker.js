@@ -1,4 +1,4 @@
-const CACHE_NAME = "coolsteapp-v9";
+const CACHE_NAME = "coolsteapp-v10";
 const ASSETS = [
   "./",
   "./index.html",
