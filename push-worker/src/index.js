@@ -6,9 +6,11 @@
 //   POST /subscribe          { subscription, time: "08:00", timezone }
 //   POST /unsubscribe        { endpoint }
 //   POST /test               { endpoint }  → stuurt direct een testmelding
+//   GET  /battle-madness     stand en beurtstatus uit de Battle Madness-spreadsheet
 // Cron (elke 5 minuten): stuurt iedereen wiens tijdstip is aangebroken de activiteiten van vandaag.
 
 import { sendPush } from "./webpush.js";
+import { handleBattleMadness } from "./battle-madness.js";
 
 // Houd deze lijst gelijk aan die in calendar.js
 const BIRTHDAYS = [
@@ -26,7 +28,7 @@ const BIRTHDAYS = [
 const DEFAULT_TZ = "Europe/Amsterdam";
 
 export default {
-  async fetch(request, env) {
+  async fetch(request, env, ctx) {
     const cors = {
       "Access-Control-Allow-Origin": env.ALLOWED_ORIGIN || "*",
       "Access-Control-Allow-Methods": "GET, POST, OPTIONS",
@@ -39,6 +41,10 @@ export default {
 
     const { pathname } = new URL(request.url);
     try {
+      if (request.method === "GET" && pathname === "/battle-madness") {
+        return await handleBattleMadness(request, env, ctx, cors);
+      }
+
       if (request.method === "GET" && pathname === "/vapid-public-key") {
         return json({ publicKey: env.VAPID_PUBLIC_KEY });
       }
