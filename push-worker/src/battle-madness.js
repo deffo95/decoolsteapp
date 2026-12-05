@@ -138,3 +138,50 @@ export function parseBattleMadness({ hoofdpagina, statuspaneel, klassement, verl
 
   return { beurt, deadline, players, programma, uitslagen, stand };
 }
+
+// ---------- Melding als iemand zijn beurt heeft ingevuld ----------
+// Draait elke 5 minuten (cron). Onthoudt per beurt wie er al gemeld is ("bm:state" in KV),
+// zodat iedere speler per beurt maar één keer gemeld wordt, ook als een "x" even weg is geweest.
+
+const STATE_KEY = "bm:state";
+
+export async function checkBattleMadness(env, sendToSubscribers) {
+  const hoofdpagina = await fetchCSV(env.BM_SHEET_ID, RANGES.hoofdpagina);
+  const { beurt, players } = parseBattleMadness({
+    hoofdpagina, statuspaneel: [], klassement: [], verloop: [], schema: []
+  });
+  if (!beurt || !players.length) return { skipped: "geen gegevens" }; // spreadsheet even onleesbaar
+
+  const ready = players.filter(p => p.ready).map(p => p.name);
+  const previous = await env.SUBSCRIPTIONS.get(STATE_KEY, "json");
+
+  if (!previous) {
+    // Eerste keer: huidige stand onthouden zonder meldingen te sturen
+    await env.SUBSCRIPTIONS.put(STATE_KEY, JSON.stringify({ beurt, announced: ready }));
+    return { initialized: true };
+  }
+
+  const announced = previous.beurt === beurt ? previous.announced : [];
+  const newlyReady = ready.filter(name => !announced.includes(name));
+  if (previous.beurt === beurt && !newlyReady.length) return { newlyReady };
+
+  await env.SUBSCRIPTIONS.put(STATE_KEY, JSON.stringify({ beurt, announced: [...announced, ...newlyReady] }));
+  if (!newlyReady.length) return { newlyReady };
+
+  const payload = buildReadyNotification(newlyReady, beurt, ready.length, players.length);
+  const sent = await sendToSubscribers(env, record => record.battleMadness, payload);
+  return { newlyReady, sent };
+}
+
+export function buildReadyNotification(names, beurt, readyCount, total) {
+  const who = names.length === 1
+    ? `${names[0]} heeft`
+    : `${names.slice(0, -1).join(", ")} en ${names[names.length - 1]} hebben`;
+  const everyone = readyCount === total ? " 🎉" : "";
+  return {
+    title: "⚔️ Battle Madness",
+    body: `${who} beurt ${beurt} ingevuld. ${readyCount}/${total} spelers hebben de beurt ingevuld.${everyone}`,
+    url: "./battle-madness.html",
+    tag: `bm-beurt-${beurt}`
+  };
+}

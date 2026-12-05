@@ -33,6 +33,20 @@
 
       <div id="bm-content" aria-live="polite">Stand wordt geladen...</div>
 
+      <section class="agenda-card notify-card" id="bm-notify-card">
+        <div class="notify-head">
+          <div>
+            <div class="agenda-card-title">🔔 Meldingen</div>
+            <div class="notify-status" id="bm-notify-status">Krijg een melding zodra iemand zijn beurt heeft ingevuld.</div>
+          </div>
+          <label class="switch">
+            <input type="checkbox" id="bm-notify-toggle" aria-label="Melding als iemand zijn beurt invult, aan of uit">
+            <span class="switch-track"></span>
+          </label>
+        </div>
+        <p class="notify-hint" id="bm-notify-hint" hidden></p>
+      </section>
+
       <div class="section-label">Meer</div>
       <section class="stacks">
         <a href="https://docs.google.com/document/d/1EUSo4koAP33R1ET8yl82C6mCEt2hMb6UImoVpJsDUPc/edit?tab=t.0#heading=h.jgcdwxn67f44" class="stack-card stack-bm-guide" target="_blank" rel="noopener">
@@ -91,5 +105,12 @@
   </script>
 
   <script src="./battle-madness.js"></script>
+  <script src="./push-client.js"></script>
+  <script src="./bm-notifications.js"></script>
+  <script>
+    if ("serviceWorker" in navigator) {
+      navigator.serviceWorker.register("./service-worker.js");
+    }
+  </script>
 </body>
 </html>
