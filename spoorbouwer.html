@@ -1,0 +1,116 @@
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+  <meta charset="UTF-8">
+  <title>Spoorbouwer – De Coolste App</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+
+  <link rel="manifest" href="./manifest.json">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-title" content="De Coolste App">
+  <link rel="apple-touch-icon" href="./icon-192.png">
+
+  <meta name="theme-color" content="#0b0c12">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;600;700;800&display=swap">
+  <link rel="stylesheet" href="./style.css">
+</head>
+
+<body>
+
+  <div class="board-wrapper">
+    <div class="board">
+
+      <div class="header-row">
+        <div class="mascot">
+          <img src="./maskotte.png" alt="Maskotte">
+        </div>
+        <h1 class="app-title">De Coolste App</h1>
+      </div>
+
+      <h1 class="page-title">🚂 Spoorbouwer</h1>
+
+      <section class="tracks-game">
+        <div class="tracks-top">
+          <button type="button" class="tracks-arrow" id="tracks-prev" aria-label="Vorig level">‹</button>
+          <div class="tracks-level">
+            <strong id="tracks-level">Level 1</strong>
+            <span><span id="tracks-size">4×4</span> · <span id="tracks-timer">0:00</span></span>
+          </div>
+          <button type="button" class="tracks-arrow" id="tracks-next" aria-label="Volgend level">›</button>
+        </div>
+
+        <svg id="tracks-board" class="tracks-board" role="img" aria-label="Spoorpuzzel"></svg>
+
+        <div class="tracks-controls">
+          <button type="button" class="ghost-button" id="tracks-reset">↺ Opnieuw</button>
+          <button type="button" class="ghost-button" id="tracks-hint">💡 Hint</button>
+        </div>
+
+        <div class="tracks-win" id="tracks-win" hidden>
+          <div class="tracks-win-title">🎉 Spoor ligt er!</div>
+          <p id="tracks-win-text"></p>
+          <button type="button" class="roll-button" id="tracks-win-next">Volgend level ›</button>
+        </div>
+
+        <details class="tracks-help">
+          <summary>Hoe speel je?</summary>
+          <ul>
+            <li>Leg één doorlopend spoor van de ene rand-ingang naar de andere.</li>
+            <li>De getallen zeggen hoeveel vakjes in die rij of kolom spoor bevatten.</li>
+            <li><strong>Sleep</strong> over vakjes om spoor te leggen; sleep terug om het weg te halen.</li>
+            <li><strong>Tik</strong> op een leeg vakje voor een kruisje (hier komt geen spoor), tik op spoor om het weg te halen.</li>
+            <li>Gekleurde vakjes liggen al vast. Hints zijn onbeperkt en gratis.</li>
+          </ul>
+        </details>
+      </section>
+
+
+    </div>
+  </div>
+
+  <nav class="bottom-nav">
+    <a href="./index.html" class="nav-cap" data-label="Home">🏠</a>
+    <a href="./agenda.html" class="nav-cap" data-label="Agenda">📅</a>
+    <div class="nav-cap" id="nav-menu" data-label="Menu" role="button" tabindex="0">☰</div>
+  </nav>
+
+  <div id="menu-overlay" class="menu-overlay">
+    <div class="menu-box">
+      <h3>Menu</h3>
+      <a href="./index.html">🏠 Home</a>
+      <a href="./games.html">🎮 Games</a>
+      <a href="./agenda.html">📅 Agenda</a>
+      <a href="https://radiobm.decoolstejongens.nl" target="_blank" rel="noopener">📻 RadioBM <span class="menu-external" aria-hidden="true">↗</span></a>
+      <button id="menu-close">Sluiten</button>
+    </div>
+  </div>
+
+  <script>
+    const menuBtn = document.getElementById("nav-menu");
+    const menuOverlay = document.getElementById("menu-overlay");
+    const menuClose = document.getElementById("menu-close");
+    const menuBox = document.querySelector(".menu-box");
+
+    menuBtn.addEventListener("click", () => {
+      menuOverlay.style.display = "flex";
+      requestAnimationFrame(() => requestAnimationFrame(() => menuBox.classList.add("slide-in")));
+    });
+
+    menuClose.addEventListener("click", () => {
+      menuBox.classList.remove("slide-in");
+      setTimeout(() => menuOverlay.style.display = "none", 200);
+    });
+
+    menuOverlay.addEventListener("click", (e) => {
+      if (e.target === menuOverlay) {
+        menuBox.classList.remove("slide-in");
+        setTimeout(() => menuOverlay.style.display = "none", 200);
+      }
+    });
+  </script>
+
+  <script src="./spoorbouwer.js"></script>
+</body>
+</html>
