@@ -3,14 +3,22 @@
 //
 // Routes (aangeroepen door de app):
 //   GET  /vapid-public-key   publieke sleutel voor het aanmelden
-//   POST /subscribe          { subscription, time: "08:00", timezone }
-//   POST /unsubscribe        { endpoint }
+//   POST /subscribe          { subscription, time: "08:00", timezone }  → agenda-meldingen aan
+//   POST /unsubscribe        { endpoint }                               → agenda-meldingen uit
 //   POST /test               { endpoint }  → stuurt direct een testmelding
+//   POST /bm/subscribe       { subscription }  → melding als iemand zijn Battle Madness-beurt invult
+//   POST /bm/unsubscribe     { endpoint }
+//   POST /status             { endpoint }  → { agenda: "08:00" | null, battleMadness: bool }
 //   GET  /battle-madness     stand en beurtstatus uit de Battle Madness-spreadsheet
-// Cron (elke 5 minuten): stuurt iedereen wiens tijdstip is aangebroken de activiteiten van vandaag.
+// Cron (elke 5 minuten):
+//   - stuurt iedereen wiens tijdstip is aangebroken de activiteiten van vandaag;
+//   - kijkt in de Battle Madness-spreadsheet wie er sinds de vorige keer een beurt heeft ingevuld.
+//
+// Eén abonnement (per telefoon) kan beide soorten meldingen hebben. Opslag per abonnement:
+//   { subscription, time?, timezone?, lastSent?, battleMadness? }  (agenda aan ⇔ time is gezet)
 
 import { sendPush } from "./webpush.js";
-import { handleBattleMadness } from "./battle-madness.js";
+import { handleBattleMadness, checkBattleMadness } from "./battle-madness.js";
 
 // Houd deze lijst gelijk aan die in calendar.js
 const BIRTHDAYS = [
@@ -61,14 +69,39 @@ export default {
         // Is het tijdstip vandaag al voorbij? Dan pas morgen de eerste melding (geen late melding achteraf).
         const lastSent = now.time >= time ? now.date : existing?.lastSent ?? null;
 
-        await env.SUBSCRIPTIONS.put(key, JSON.stringify({ subscription, time, timezone: tz, lastSent }));
+        await env.SUBSCRIPTIONS.put(key, JSON.stringify({ ...existing, subscription, time, timezone: tz, lastSent }));
         return json({ ok: true });
       }
 
       if (request.method === "POST" && pathname === "/unsubscribe") {
         const { endpoint } = await request.json();
-        if (typeof endpoint === "string") await env.SUBSCRIPTIONS.delete(await subKey(endpoint));
+        if (typeof endpoint === "string") {
+          await updateRecord(env, endpoint, ({ time, timezone, lastSent, ...rest }) => rest);
+        }
         return json({ ok: true });
+      }
+
+      if (request.method === "POST" && pathname === "/bm/subscribe") {
+        const { subscription } = await request.json();
+        if (!isValidSubscription(subscription)) return json({ error: "Ongeldig abonnement" }, 400);
+        const key = await subKey(subscription.endpoint);
+        const existing = await env.SUBSCRIPTIONS.get(key, "json");
+        await env.SUBSCRIPTIONS.put(key, JSON.stringify({ ...existing, subscription, battleMadness: true }));
+        return json({ ok: true });
+      }
+
+      if (request.method === "POST" && pathname === "/bm/unsubscribe") {
+        const { endpoint } = await request.json();
+        if (typeof endpoint === "string") {
+          await updateRecord(env, endpoint, ({ battleMadness, ...rest }) => rest);
+        }
+        return json({ ok: true });
+      }
+
+      if (request.method === "POST" && pathname === "/status") {
+        const { endpoint } = await request.json();
+        const record = typeof endpoint === "string" && await env.SUBSCRIPTIONS.get(await subKey(endpoint), "json");
+        return json({ agenda: record?.time || null, battleMadness: !!record?.battleMadness });
       }
 
       if (request.method === "POST" && pathname === "/test") {
@@ -77,7 +110,9 @@ export default {
         if (!record) return json({ error: "Niet aangemeld" }, 404);
         const res = await sendPush(record.subscription, {
           title: "De Coolste App 🎉",
-          body: `Meldingen werken! Je krijgt ze op de dag zelf om ${record.time}.`,
+          body: record.time
+            ? `Meldingen werken! Je krijgt ze op de dag zelf om ${record.time}.`
+            : "Meldingen werken!",
           url: "./agenda.html"
         }, vapid(env));
         return json({ ok: res.ok, status: res.status }, res.ok ? 200 : 502);
@@ -90,7 +125,10 @@ export default {
   },
 
   async scheduled(_event, env, ctx) {
-    ctx.waitUntil(sendDueNotifications(env, new Date()));
+    ctx.waitUntil(Promise.allSettled([
+      sendDueNotifications(env, new Date()),
+      checkBattleMadness(env, sendToSubscribers)
+    ]));
   }
 };
 
@@ -105,7 +143,7 @@ export async function sendDueNotifications(env, nowDate) {
 
     for (const { name } of page.keys) {
       const record = await env.SUBSCRIPTIONS.get(name, "json");
-      if (!record) continue;
+      if (!record?.time) continue; // agenda-meldingen staan uit voor dit abonnement
 
       const now = localNow(nowDate, record.timezone);
       if (record.lastSent === now.date || now.time < record.time) continue;
@@ -120,9 +158,38 @@ export async function sendDueNotifications(env, nowDate) {
         }
         if (!res.ok) continue; // tijdelijke fout: bij de volgende ronde opnieuw proberen
       }
-      await env.SUBSCRIPTIONS.put(name, JSON.stringify({ ...record, lastSent: now.date }));
+      // Opnieuw lezen: de gebruiker kan intussen een instelling hebben veranderd
+      const fresh = await env.SUBSCRIPTIONS.get(name, "json");
+      if (fresh?.time) await env.SUBSCRIPTIONS.put(name, JSON.stringify({ ...fresh, lastSent: now.date }));
     }
   } while (cursor);
+}
+
+// Stuur één melding naar alle abonnementen waarvoor `wants(record)` waar is
+export async function sendToSubscribers(env, wants, payload) {
+  let cursor, sent = 0;
+  do {
+    const page = await env.SUBSCRIPTIONS.list({ prefix: "sub:", cursor });
+    cursor = page.list_complete ? undefined : page.cursor;
+    for (const { name } of page.keys) {
+      const record = await env.SUBSCRIPTIONS.get(name, "json");
+      if (!record || !wants(record)) continue;
+      const res = await sendPush(record.subscription, payload, vapid(env));
+      if (res.status === 404 || res.status === 410) await env.SUBSCRIPTIONS.delete(name);
+      else if (res.ok) sent++;
+    }
+  } while (cursor);
+  return sent;
+}
+
+// Pas de opslag van één abonnement aan; verwijder hem als er geen enkele melding meer aan staat
+async function updateRecord(env, endpoint, change) {
+  const key = await subKey(endpoint);
+  const existing = await env.SUBSCRIPTIONS.get(key, "json");
+  if (!existing) return;
+  const next = change(existing);
+  if (!next.time && !next.battleMadness) await env.SUBSCRIPTIONS.delete(key);
+  else await env.SUBSCRIPTIONS.put(key, JSON.stringify(next));
 }
 
 function vapid(env) {

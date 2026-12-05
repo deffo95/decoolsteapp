@@ -1,4 +1,4 @@
-const CACHE_NAME = "coolsteapp-v10";
+const CACHE_NAME = "coolsteapp-v11";
 const ASSETS = [
   "./",
   "./index.html",
@@ -9,6 +9,8 @@ const ASSETS = [
   "./dice.js",
   "./battle-madness.html",
   "./battle-madness.js",
+  "./bm-notifications.js",
+  "./push-client.js",
   "./hitster.html",
   "./hitster.js",
   "./hitster-songs.json",
@@ -71,7 +73,8 @@ self.addEventListener("push", event => {
       body: data.body || "",
       icon: "./icon-192.png",
       badge: "./icon-192.png",
-      tag: "agenda-vandaag",
+      tag: data.tag || "agenda-vandaag",
+      renotify: !!data.tag,
       data: { url: data.url || "./agenda.html" }
     })
   );
