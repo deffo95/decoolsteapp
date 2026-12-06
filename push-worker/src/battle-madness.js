@@ -165,11 +165,16 @@ export async function checkBattleMadness(env, sendToSubscribers) {
   const newlyReady = ready.filter(name => !announced.includes(name));
   if (previous.beurt === beurt && !newlyReady.length) return { newlyReady };
 
-  await env.SUBSCRIPTIONS.put(STATE_KEY, JSON.stringify({ beurt, announced: [...announced, ...newlyReady] }));
+  const state = { beurt, announced: [...announced, ...newlyReady], log: previous.log || [] };
+  await env.SUBSCRIPTIONS.put(STATE_KEY, JSON.stringify(state)); // eerst opslaan: nooit dubbel melden
   if (!newlyReady.length) return { newlyReady };
 
   const payload = buildReadyNotification(newlyReady, beurt, ready.length, players.length);
   const sent = await sendToSubscribers(env, record => record.battleMadness, payload);
+
+  // Laatste meldingen bijhouden, handig om na te gaan wat er verstuurd is
+  state.log = [{ at: new Date().toISOString(), body: payload.body, sent }, ...state.log].slice(0, 20);
+  await env.SUBSCRIPTIONS.put(STATE_KEY, JSON.stringify(state));
   return { newlyReady, sent };
 }
 
@@ -182,6 +187,8 @@ export function buildReadyNotification(names, beurt, readyCount, total) {
     title: "⚔️ Battle Madness",
     body: `${who} beurt ${beurt} ingevuld. ${readyCount}/${total} spelers hebben de beurt ingevuld.${everyone}`,
     url: "./battle-madness.html",
-    tag: `bm-beurt-${beurt}`
+    // Eigen label per melding: met hetzelfde label vervangt de telefoon de vorige melding
+    // (op iPhone zonder geluid), waardoor je maar één melding per beurt zou zien.
+    tag: `bm-${beurt}-${names.join("-")}`
   };
 }
