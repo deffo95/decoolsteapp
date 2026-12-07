@@ -1,7 +1,7 @@
 // Coolste playlists: per vakantie een Spotify-playlist met cover en naam.
 // Een nieuwe playlist toevoegen = een regel in PLAYLISTS erbij (cover-adres: rechtsklik op de cover
 // in de Spotify-webspeler → "Afbeeldingsadres kopiëren").
-// Volgorde: oudste bovenaan.
+// Zet nieuwe playlists onderaan deze lijst; in de app staat de nieuwste bovenaan.
 
 const PLAYLISTS = [
   { id: "2ggDnLu3Yk1QGkUZAugMFF", trip: "Duitsland 2017", flag: "🇩🇪", title: "Die Schönsten Jungen Vol. 1",
@@ -27,7 +27,7 @@ const PLAYLISTS = [
 (function setupPlaylists() {
   const list = document.getElementById("playlist-list");
   if (!list) return;
-  list.replaceChildren(...PLAYLISTS.map(card));
+  list.replaceChildren(...[...PLAYLISTS].reverse().map(card)); // nieuwste bovenaan
 
   function card(playlist) {
     const a = document.createElement("a");
