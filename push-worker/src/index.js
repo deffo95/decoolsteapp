@@ -10,7 +10,6 @@
 //   POST /bm/unsubscribe     { endpoint }
 //   POST /status             { endpoint }  → { agenda: "08:00" | null, battleMadness: bool }
 //   GET  /battle-madness     stand en beurtstatus uit de Battle Madness-spreadsheet
-//   GET  /playlists?ids=...  naam en cover van Spotify-playlists (Coolste playlists)
 // Cron (elke 5 minuten):
 //   - stuurt iedereen wiens tijdstip is aangebroken de activiteiten van vandaag;
 //   - kijkt in de Battle Madness-spreadsheet wie er sinds de vorige keer een beurt heeft ingevuld.
@@ -20,7 +19,6 @@
 
 import { sendPush } from "./webpush.js";
 import { handleBattleMadness, checkBattleMadness } from "./battle-madness.js";
-import { handlePlaylists } from "./playlists.js";
 
 // Houd deze lijst gelijk aan die in calendar.js
 const BIRTHDAYS = [
@@ -53,10 +51,6 @@ export default {
     try {
       if (request.method === "GET" && pathname === "/battle-madness") {
         return await handleBattleMadness(request, env, ctx, cors);
-      }
-
-      if (request.method === "GET" && pathname === "/playlists") {
-        return await handlePlaylists(request, env, ctx, cors);
       }
 
       if (request.method === "GET" && pathname === "/vapid-public-key") {

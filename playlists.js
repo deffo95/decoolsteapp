@@ -1,39 +1,26 @@
 // Coolste playlists: per vakantie een Spotify-playlist met cover en naam.
-// Naam en cover komen live uit Spotify (via de push-worker), zodat aanpassingen in Spotify
-// vanzelf in de app verschijnen. Een nieuwe playlist toevoegen = een regel in PLAYLISTS erbij.
+// Een nieuwe playlist toevoegen = een regel in PLAYLISTS erbij (cover-adres: rechtsklik op de cover
+// in de Spotify-webspeler → "Afbeeldingsadres kopiëren").
 
 const PLAYLISTS = [
-  { id: "2ggDnLu3Yk1QGkUZAugMFF", trip: "Duitsland 2017", flag: "🇩🇪", title: "Die Schönsten Jungen Vol. 1" },
-  { id: "31CSVETxQ5wNDKGGgtcl4F", trip: "Engeland 2018", flag: "🏴󠁧󠁢󠁥󠁮󠁧󠁿", title: "De Zwaarste Jongens Vol. 2" },
-  { id: "1hhTZEg4lUxusBUR1foSiu", trip: "Kroatië 2019", flag: "🇭🇷", title: "De Sappigste Jongens Vol. 3" },
-  { id: "3m5Yu8DlpmbncFDDOrDfF5", trip: "Oostenrijk 2020", flag: "🇦🇹", title: "Eigen Huis en Jongens Vol. 4" },
-  { id: "0HyuY1BoHUWoTnXQVKyCSq", trip: "Nederland 2021", flag: "🇳🇱", title: "The Backyard Boys Vol. 5" }
+  { id: "2ggDnLu3Yk1QGkUZAugMFF", trip: "Duitsland 2017", flag: "🇩🇪", title: "Die Schönsten Jungen Vol. 1",
+    cover: "https://image-cdn-ak.spotifycdn.com/image/ab67706c0000da845c46f0b799a67899e19b9b0a" },
+  { id: "31CSVETxQ5wNDKGGgtcl4F", trip: "Engeland 2018", flag: "🏴󠁧󠁢󠁥󠁮󠁧󠁿", title: "De Zwaarste Jongens Vol. 2",
+    cover: "https://image-cdn-ak.spotifycdn.com/image/ab67706c0000da84622b52a7bf37026e99f1d6e3" },
+  { id: "1hhTZEg4lUxusBUR1foSiu", trip: "Kroatië 2019", flag: "🇭🇷", title: "De Sappigste Jongens Vol. 3",
+    cover: "https://image-cdn-fa.spotifycdn.com/image/ab67706c0000da846c90694840e4028f12841da0" },
+  { id: "3m5Yu8DlpmbncFDDOrDfF5", trip: "Oostenrijk 2020", flag: "🇦🇹", title: "Eigen Huis en Jongens Vol. 4",
+    cover: "https://image-cdn-ak.spotifycdn.com/image/ab67706c0000da849514c0b7f4d5ef0e4305703e" },
+  { id: "0HyuY1BoHUWoTnXQVKyCSq", trip: "Nederland 2021", flag: "🇳🇱", title: "The Backyard Boys Vol. 5",
+    cover: "https://image-cdn-ak.spotifycdn.com/image/ab67706c0000da84c56d01f18e9e92989328b66e" }
 ];
-
-const PLAYLIST_API = "https://coolsteapp-push.kthnmj5r86.workers.dev/playlists";
-const PLAYLIST_CACHE_KEY = "playlist-info";
 
 (function setupPlaylists() {
   const list = document.getElementById("playlist-list");
   if (!list) return;
+  list.replaceChildren(...PLAYLISTS.map(card));
 
-  // Eerst tonen wat we al weten (laatst opgehaalde gegevens of de standaardnamen), daarna bijwerken
-  render(readCache());
-
-  fetch(`${PLAYLIST_API}?ids=${PLAYLISTS.map(p => p.id).join(",")}`)
-    .then(res => (res.ok ? res.json() : Promise.reject(new Error(`HTTP ${res.status}`))))
-    .then(items => {
-      const info = Object.fromEntries(items.filter(i => i.title).map(i => [i.id, { title: i.title, cover: i.cover }]));
-      try { localStorage.setItem(PLAYLIST_CACHE_KEY, JSON.stringify(info)); } catch {}
-      render(info);
-    })
-    .catch(() => {}); // offline: standaardgegevens blijven staan
-
-  function render(info) {
-    list.replaceChildren(...PLAYLISTS.map(p => card(p, info[p.id] || {})));
-  }
-
-  function card(playlist, info) {
+  function card(playlist) {
     const a = document.createElement("a");
     a.className = "playlist-card";
     a.href = `https://open.spotify.com/playlist/${playlist.id}`;
@@ -42,9 +29,9 @@ const PLAYLIST_CACHE_KEY = "playlist-info";
 
     const cover = document.createElement("div");
     cover.className = "playlist-cover";
-    if (info.cover) {
+    if (playlist.cover) {
       const img = document.createElement("img");
-      img.src = info.cover;
+      img.src = playlist.cover;
       img.alt = "";
       img.loading = "lazy";
       img.onerror = () => img.remove(); // geen afbeelding → nette kleurvlak met vlag
@@ -59,7 +46,7 @@ const PLAYLIST_CACHE_KEY = "playlist-info";
     text.className = "playlist-text";
     const title = document.createElement("div");
     title.className = "playlist-title";
-    title.textContent = info.title || playlist.title;
+    title.textContent = playlist.title;
     const trip = document.createElement("div");
     trip.className = "playlist-trip";
     trip.textContent = `${playlist.flag} ${playlist.trip}`;
@@ -70,10 +57,5 @@ const PLAYLIST_CACHE_KEY = "playlist-info";
 
     a.append(cover, text);
     return a;
-  }
-
-  function readCache() {
-    try { return JSON.parse(localStorage.getItem(PLAYLIST_CACHE_KEY)) || {}; }
-    catch { return {}; }
   }
 })();
