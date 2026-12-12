@@ -1294,3 +1294,24 @@ a.ghost-button { text-decoration: none; display: inline-block; }
   font-weight: 700;
   font-size: 0.82rem;
 }
+
+/* Spelregels: lijsten, stappen en tabelletjes */
+details ul, details ol {
+  margin: 0 16px 12px;
+  padding-left: 20px;
+  color: #c9cad6;
+  line-height: 1.55;
+  font-size: 15px;
+}
+details li { margin-bottom: 8px; }
+details li:last-child { margin-bottom: 0; }
+details strong { color: var(--text); }
+details ul:last-child, details ol:last-child { margin-bottom: 16px; }
+.rule-steps li::marker { color: var(--accent); font-weight: 800; }
+.rule-table {
+  margin: 8px 0 4px;
+  border-collapse: collapse;
+  font-size: 14px;
+}
+.rule-table td { padding: 4px 14px 4px 0; }
+.rule-table td:first-child { color: var(--muted); white-space: nowrap; }

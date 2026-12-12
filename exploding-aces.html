@@ -37,75 +37,113 @@
 
         <details>
           <summary>📦 Stapels</summary>
-          <p>Er zijn drie stapels: speelstapel (dicht), afvalstapel (open), begraafplaats (open). Je mag de open stapels altijd bekijken.</p>
+          <p>Er wordt gebruikgemaakt van 3 stapels tijdens het spel.</p>
+          <ul>
+            <li><strong>Speelstapel</strong>: hier worden kaarten vanaf gepakt. Ligt altijd dicht.</li>
+            <li><strong>Afvalstapel</strong>: hier worden gespeelde of weggelegde kaarten open op gelegd. Ligt altijd open; spelers mogen de afvalstapel altijd bekijken.</li>
+            <li><strong>Begraafplaats</strong>: hier komen gespeelde of weggelegde kaarten met een ☠️ erop terecht. Ligt altijd open; spelers mogen de begraafplaats altijd bekijken.</li>
+          </ul>
         </details>
 
         <details>
-          <summary>🎮 Beurtverloop</summary>
-          <p>Je begint met spelen van kaarten (mag ook niets). Je beurt eindigt met een kaart pakken, tenzij een kaart anders zegt.</p>
-          <p>Speel je een kaart op afval/begraafplaats? Dan gaat het effect altijd af.</p>
-          <p>Ontmantel, Nope en Kloon werken alleen in de juiste situatie.</p>
+          <summary>🧰 Voorbereiding</summary>
+          <p>Deel aan elke speler een <strong>Ontmantel</strong>-kaart uit. Bepaal het aantal spelers en stel daarna de speelstapel samen. Bij meer dan 6 spelers gebruik je dezelfde aantallen als bij 6 spelers.</p>
+          <p>Het aantal kopieën per kaart wordt bepaald door de kleur van het diamantje onder de titel.</p>
         </details>
 
         <details>
-          <summary>🖐 Handlimiet</summary>
-          <p>Maximaal 5 kaarten in hand. Pak je een kaart terwijl je al 5 hebt? Dan leg je je hele hand weg zonder effecten.</p>
+          <summary>📊 Speelstapel samenstellen</summary>
+          <ol class="rule-steps">
+            <li><strong>Witte diamant</strong> (Dief en Aanval)<br>Kopieën per kaart: aantal spelers + 2</li>
+            <li><strong>Blauwe diamant</strong><br>Kopieën per kaart: (aantal spelers + 2) / 2, afronden naar boven<br><em>Dit vormt de kern van de speelstapel. Vul hierna aan met willekeurige kaarten.</em></li>
+            <li><strong>Rode en goudgele diamant</strong><br>Voeg blind willekeurige kaarten toe: (aantal spelers × 2) + 5</li>
+            <li><strong>Zwarte diamant</strong> (Overleef-effecten)<br>Voeg blind willekeurige kaarten toe: aantal spelers + 1</li>
+            <li>Schud de speelstapel en deel elke speler 2 kaarten.</li>
+            <li>Voeg de bommen toe en schud opnieuw.
+              <table class="rule-table">
+                <tr><td>2 spelers</td><td>2 bommen</td></tr>
+                <tr><td>3–4 spelers</td><td>3 bommen</td></tr>
+                <tr><td>5+ spelers</td><td>4 bommen</td></tr>
+              </table>
+            </li>
+            <li>Leg de evenementkaarten onderop de speelstapel.
+              <table class="rule-table">
+                <tr><td>2 spelers</td><td>Kernbom</td></tr>
+                <tr><td>3 spelers</td><td>Kernbom + Wapenstilstand</td></tr>
+                <tr><td>4 spelers</td><td>Kernbom + Wapenstilstand + Revolutie</td></tr>
+              </table>
+            </li>
+          </ol>
+          <p>Het spel kan nu beginnen.</p>
         </details>
 
         <details>
-          <summary>💣 Bom</summary>
-          <p>Pak je een bom? Dan lig je eruit. Bom gaat terug in de stapel. Je hand gaat weg zonder effecten.</p>
-          <p>Begin je een beurt met 0 kaarten? Dan krijg je één bom‑bescherming.</p>
+          <summary>🎮 Spelverloop</summary>
+          <p>Het spel begint met de speler die het vorige spel heeft gewonnen. Daarna gaat het met de klok mee.</p>
+          <p>Een beurt begint met het spelen van kaarten. Je mag zoveel kaarten spelen als je wilt, of er geen spelen.</p>
+          <p>De beurt eindigt door een kaart van de speelstapel te pakken, tenzij anders aangegeven.</p>
         </details>
 
         <details>
-          <summary>🔄 Schudden</summary>
-          <p>De speler die aan de beurt is schudt. Afvalstapel wordt geschud als je daaruit moet pakken.</p>
+          <summary>🃏 Spelen en wegleggen</summary>
+          <p>Het verschil tussen spelen en wegleggen is essentieel.</p>
+          <p><strong>Spelen:</strong> de kaart gaat vanuit je hand naar de afvalstapel of begraafplaats. De kaart telt altijd als gespeeld en het effect wordt uitgevoerd.</p>
+          <p>Sommige kaarten hebben een situatiegebonden effect. Die mag je altijd spelen, maar het effect gaat alleen af als de situatie geldig is:</p>
+          <ul>
+            <li><strong>Ontmantel</strong>: wanneer je een bom pakt</li>
+            <li><strong>Nope</strong>: wanneer een andere speler een kaart speelt</li>
+            <li><strong>Kloon</strong>: in combinatie met andere kaarten</li>
+            <li><strong>Alchemist</strong>: als eerste kaart in je beurt</li>
+          </ul>
+          <p>Ook als het effect niet wordt uitgevoerd, telt de kaart nog steeds als gespeeld.</p>
+          <p><strong>Wegleggen:</strong> de kaart gaat naar de afvalstapel of begraafplaats zonder dat het effect wordt uitgevoerd. De kaart telt niet als gespeeld.</p>
         </details>
 
         <details>
-          <summary>⚡ Super effecten</summary>
-          <p>Speel 2 dezelfde kaarten tegelijk → super effect.</p>
-          <p>Voor “Dief” zijn 3 dezelfde kaarten nodig.</p>
+          <summary>💣 Eliminatie en bommen</summary>
+          <p>Pak je een bom van de speelstapel? Maak dit direct openbaar; een bom mag nooit in de hand worden gehouden. Je wordt geëlimineerd. De bom gaat terug in de speelstapel (geschud of geplaatst volgens het effect dat van toepassing is).</p>
+          <p>Bij eliminatie worden alle overgebleven kaarten uit je hand op de afvalstapel of begraafplaats weggelegd.</p>
+          <p>De speler die als laatste overblijft, wint het spel. 🏆</p>
         </details>
 
         <details>
-          <summary>🔥 Aanval‑kaart</summary>
-          <p>Een aanval geeft extra beurten aan de volgende speler.</p>
-          <p>Die speler mag de aanval doorgeven door zelf een aanval te spelen.</p>
-          <p>Stop je met doorgeven? Dan moet je alle extra beurten spelen.</p>
+          <summary>📜 Basisregels</summary>
+          <ul>
+            <li><strong>Handlimiet:</strong> maximaal 5 kaarten in de hand. Trek je een kaart terwijl je er al 5 hebt, dan worden alle kaarten uit je hand weggelegd.</li>
+            <li><strong>Trekken van de afvalstapel:</strong> schud de afvalstapel eerst en trek dan een willekeurige kaart, tenzij anders aangegeven.</li>
+            <li><strong>Stelen:</strong> gebeurt zonder de kaarten in te zien, tenzij anders aangegeven. Wie steelt, mag wel zelf een kaart kiezen.</li>
+            <li><strong>Schudden:</strong> de speler die aan de beurt is schudt de speelstapel of afvalstapel. Bij een eliminatie mag je ervoor kiezen die speler te laten schudden, zolang dit eerlijk gebeurt.</li>
+            <li><strong>Lege hand:</strong> begin je je beurt zonder kaarten, dan ben je beschermd tegen één bom. Trek je een bom, dan wordt die apart gelegd en krijg je een extra beurt. Trek je in die extra beurt weer een bom, dan word je alsnog geëlimineerd en gaan beide bommen terug in de speelstapel. Trek je geen bom, dan blijf je in het spel, houd je de getrokken kaart en gaat de bom terug in de speelstapel.</li>
+            <li><strong>Kaarten uitdelen/geven:</strong> een speler met het maximum aantal kaarten wordt overgeslagen; het effect gaat door naar de volgende speler. Heeft iedereen het maximum, dan stopt het effect. Bommen kunnen wel gegeven worden, omdat die nooit in de hand komen.</li>
+            <li><strong>Alleen nog bommen:</strong> bestaat de speelstapel alleen nog uit bommen, dan wordt hij open gelegd en gaat het spel gewoon door. Zodra er weer kaarten bij komen, wordt hij weer gesloten.</li>
+          </ul>
         </details>
 
         <details>
-          <summary>🧨 Bom tijdens aanval</summary>
-          <p>Pak je een bom terwijl je nog beurten moet? Bom + ontmantel apart leggen, eerst beurten afmaken.</p>
+          <summary>🔑 Sleutelwoorden</summary>
+          <p>Woorden in rode dikgedrukte letters op de kaarten hebben een vaste betekenis:</p>
+          <ul>
+            <li><strong>Overleef:</strong> speel deze kaart als je een bom pakt. Je blijft in het spel.</li>
+            <li><strong>Einde:</strong> beëindig je beurt.</li>
+            <li><strong>Primair:</strong> speel deze kaart als eerste in je beurt.</li>
+            <li><strong>Dobbel:</strong> gooi een dobbelsteen. 🎲</li>
+            <li><strong>Super effect:</strong> speel 2 dezelfde kaarten om dit effect te activeren (Dief = 3).</li>
+            <li><strong>Aanval:</strong> de aangewezen speler speelt een extra beurt (zie hieronder).</li>
+          </ul>
         </details>
 
         <details>
-          <summary>📊 Speelstapel samenstelling</summary>
-          <p>8 Aanval<br>
-             8 Dief<br>
-             7 Ontmantel<br>
-             4 Bom<br>
-             4 Nope<br>
-             4 Voorspel<br>
-             4 Mixer<br>
-             4 Spion<br>
-             4 Recycle<br>
-             4 Kloon<br>
-             2 Het Lot<br>
-             2 Kapitalist<br>
-             1/2 Donatie<br>
-             1/2 Communist<br>
-             1 Detective<br>
-             1 Mirakel<br>
-             1 E.O.D.<br>
-             1 Terrorist<br>
-             1 O'Mega<br>
-             1 Nuke<br>
-             Totaal: 63–65 kaarten</p>
+          <summary>🔥 Aanval en extra beurten</summary>
+          <p>Wordt er een kaart met <strong>Aanval</strong> gespeeld, dan speelt de aangewezen speler een extra beurt. Die speler mag ook een aanval spelen: de aanval gaat dan door naar een andere speler en de extra beurten worden bij elkaar opgeteld.</p>
+          <p>Zodra een aangevallen speler een kaart speelt of trekt, kan de aanval niet meer worden doorgegeven en moet die speler alle extra beurten uitvoeren. Speelt die speler daarna toch een aanval, dan worden die effecten niet geactiveerd.</p>
+          <p>Na een super-aanval kan een normale aanval worden gespeeld, en andersom.</p>
         </details>
 
+        <details>
+          <summary>🧨 Bom tijdens extra beurten</summary>
+          <p>Trek je een bom terwijl er nog extra beurten openstaan, dan worden de bom en de Overleef-kaart apart gelegd. Je maakt eerst alle extra beurten af. Daarna gaan de bommen terug in de speelstapel en de Overleef-kaarten op de afvalstapel.</p>
+          <p>Wordt een bom ontmanteld met een <strong>Terrorist</strong>-kaart terwijl er nog extra beurten openstaan, dan worden eerst alle extra beurten uitgevoerd. Daarna wordt de bom behandeld volgens het effect van de Terrorist-kaart.</p>
+        </details>
       </div>
 
     </div>
