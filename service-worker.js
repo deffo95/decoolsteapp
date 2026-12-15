@@ -1,4 +1,4 @@
-const CACHE_NAME = "coolsteapp-v14";
+const CACHE_NAME = "coolsteapp-v15";
 const ASSETS = [
   "./",
   "./index.html",
@@ -13,6 +13,8 @@ const ASSETS = [
   "./push-client.js",
   "./playlists.html",
   "./playlists.js",
+  "./widget.html",
+  "./widgets/battle-madness-widget.js",
   "./hitster.html",
   "./hitster.js",
   "./hitster-songs.json",

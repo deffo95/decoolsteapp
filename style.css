@@ -1315,3 +1315,32 @@ details ul:last-child, details ol:last-child { margin-bottom: 16px; }
 }
 .rule-table td { padding: 4px 14px 4px 0; }
 .rule-table td:first-child { color: var(--muted); white-space: nowrap; }
+
+/* ---------- Widget-installatiepagina ---------- */
+.stack-bm-widget .stack-card-icon { background: rgba(139, 92, 246, 0.18); }
+.widget-steps {
+  padding: 16px 16px 18px;
+  margin-bottom: 18px;
+  border-radius: var(--radius);
+  background: var(--surface);
+  border: 1px solid var(--border);
+}
+.widget-steps ol { margin: 0 0 16px; padding-left: 22px; line-height: 1.55; color: #c9cad6; }
+.widget-steps li { margin-bottom: 8px; }
+.widget-steps strong { color: var(--text); }
+.widget-steps a { color: #c4b5fd; }
+.widget-copy {
+  width: 100%;
+  padding: 14px;
+  border: 0;
+  border-radius: 14px;
+  background: var(--gradient);
+  color: #fff;
+  font: inherit;
+  font-weight: 700;
+  font-size: 16px;
+  cursor: pointer;
+}
+.widget-copy:active { transform: scale(0.98); }
+.widget-copy-status { margin: 10px 0 0; color: var(--muted); font-size: 14px; min-height: 1em; }
+.widget-copy-status a { color: #c4b5fd; }
