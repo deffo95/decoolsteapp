@@ -7,7 +7,9 @@ function renderNextEvent(events) {
   document.getElementById("next-date").textContent = ev.start.toLocaleDateString("nl-NL", {
     weekday: "long", day: "numeric", month: "long"
   });
-  document.getElementById("next-location").textContent = ev.location || "Onbekende locatie";
+  document.getElementById("next-location").textContent = ev.location === "🎉"
+    ? (ev.age ? `🎂 Wordt ${ev.age} jaar` : "🎉 Feestje!")
+    : ev.location || "Onbekende locatie";
   document.getElementById("next-countdown").textContent = countdownText(ev.start);
 }
 

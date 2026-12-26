@@ -22,14 +22,14 @@ import { handleBattleMadness, checkBattleMadness } from "./battle-madness.js";
 
 // Houd deze lijst gelijk aan die in calendar.js
 const BIRTHDAYS = [
-  { name: "Bart", month: 3, day: 13 },
-  { name: "Davey", month: 1, day: 8 },
-  { name: "Jessy", month: 7, day: 4 },
-  { name: "Geus", month: 3, day: 12 },
-  { name: "Kevin", month: 6, day: 13 },
-  { name: "Koen", month: 1, day: 10 },
-  { name: "Martin", month: 10, day: 3 },
-  { name: "Robbie", month: 7, day: 8 },
+  { name: "Bart", month: 3, day: 13, year: 1995 },
+  { name: "Davey", month: 1, day: 8, year: 1995 },
+  { name: "Jessy", month: 7, day: 4, year: 1995 },
+  { name: "Geus", month: 3, day: 12, year: 1996 },
+  { name: "Kevin", month: 6, day: 13, year: 1995 },
+  { name: "Koen", month: 1, day: 10, year: 1993 },
+  { name: "Martin", month: 10, day: 3, year: 1994 },
+  { name: "Robbie", month: 7, day: 8, year: 1995 },
   { name: "Coolste jongens", month: 7, day: 6 }
 ];
 
@@ -270,7 +270,8 @@ export function eventsOnDate(calendar, date, timeZone) {
   const [, month, dayOfMonth] = date.split("-").map(Number);
   for (const b of BIRTHDAYS) {
     if (b.month === month && b.day === dayOfMonth) {
-      result.push({ summary: `Verjaardag van ${b.name}`, location: null, time: null, birthday: true });
+      const age = b.year ? Number(date.slice(0, 4)) - b.year : null;
+      result.push({ summary: `Verjaardag van ${b.name}`, name: b.name, age, location: null, time: null, birthday: true });
     }
   }
 
@@ -280,7 +281,7 @@ export function eventsOnDate(calendar, date, timeZone) {
 export function buildNotification(events) {
   const line = ev => {
     const icon = ev.birthday ? "🎂" : "📅";
-    const extra = [ev.time, ev.location].filter(Boolean).join(" · ");
+    const extra = [ev.time, ev.location, ev.age && `${ev.age} jaar`].filter(Boolean).join(" · ");
     return `${icon} ${ev.summary}${extra ? ` (${extra})` : ""}`;
   };
 
@@ -288,7 +289,9 @@ export function buildNotification(events) {
     const [ev] = events;
     return {
       title: ev.birthday ? `🎉 Vandaag: ${ev.summary}` : `Vandaag: ${ev.summary}`,
-      body: [ev.time, ev.location].filter(Boolean).join(" · ") || (ev.birthday ? "Vergeet niet te feliciteren!" : "Hele dag"),
+      body: ev.birthday
+        ? `${ev.age ? `${ev.name} wordt vandaag ${ev.age}! ` : ""}Vergeet niet te feliciteren!`
+        : [ev.time, ev.location].filter(Boolean).join(" · ") || "Hele dag",
       url: "./agenda.html"
     };
   }

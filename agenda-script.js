@@ -36,7 +36,7 @@ function renderAgenda(events) {
       el("div", "agenda-card-title", ev.summary || "(zonder titel)"),
       agendaLine("🕒", formatWhen(ev.start)),
       ev.location === "🎉"
-        ? agendaLine("🎂", "Feestje!")
+        ? agendaLine("🎂", ev.age ? `Wordt ${ev.age} jaar` : "Feestje!")
         : agendaLine("📍", ev.location || "Onbekende locatie")
     );
 
