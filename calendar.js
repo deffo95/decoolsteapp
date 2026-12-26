@@ -6,16 +6,16 @@ const PROXY_URL = "https://winter-rice-f921.kthnmj5r86.workers.dev";
 const AGENDA_CACHE_KEY = "agenda-cache-v1";
 const FETCH_TIMEOUT_MS = 10000;
 
-// Houd deze lijst gelijk aan die in push-worker/src/index.js
+// Houd deze lijst gelijk aan die in push-worker/src/index.js (year = geboortejaar, voor de leeftijd)
 const birthdays = [
-  { name: "Bart", month: 3, day: 13 },
-  { name: "Davey", month: 1, day: 8 },
-  { name: "Jessy", month: 7, day: 4 },
-  { name: "Geus", month: 3, day: 12 },
-  { name: "Kevin", month: 6, day: 13 },
-  { name: "Koen", month: 1, day: 10 },
-  { name: "Martin", month: 10, day: 3 },
-  { name: "Robbie", month: 7, day: 8 },
+  { name: "Bart", month: 3, day: 13, year: 1995 },
+  { name: "Davey", month: 1, day: 8, year: 1995 },
+  { name: "Jessy", month: 7, day: 4, year: 1995 },
+  { name: "Geus", month: 3, day: 12, year: 1996 },
+  { name: "Kevin", month: 6, day: 13, year: 1995 },
+  { name: "Koen", month: 1, day: 10, year: 1993 },
+  { name: "Martin", month: 10, day: 3, year: 1994 },
+  { name: "Robbie", month: 7, day: 8, year: 1995 },
   { name: "Coolste jongens", month: 7, day: 6 }
 ];
 
@@ -70,7 +70,9 @@ function birthdayEvents(now) {
     let date = new Date(now.getFullYear(), b.month - 1, b.day);
     // als verjaardag dit jaar al geweest is → volgend jaar
     if (date < now) date = new Date(now.getFullYear() + 1, b.month - 1, b.day);
-    return { summary: `Verjaardag van ${b.name}`, start: date, location: "🎉" };
+    // Leeftijd die iemand op deze verjaardag wordt (alleen als het geboortejaar bekend is)
+    const age = b.year ? date.getFullYear() - b.year : null;
+    return { summary: `Verjaardag van ${b.name}`, start: date, location: "🎉", age };
   });
 }
 
