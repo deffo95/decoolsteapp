@@ -97,13 +97,27 @@ export default {
   },
 
   async scheduled(_event, env, ctx) {
-    ctx.waitUntil(sendDueNotifications(env, new Date()));
+    ctx.waitUntil(runDaily(env));
   }
 };
 
+// Voert de controle uit en onthoudt hoe de laatste run afliep ("status:lastRun"), om problemen te kunnen zien
+async function runDaily(env) {
+  const started = Date.now();
+  let result;
+  try {
+    result = { ok: true, ...(await sendDueNotifications(env, new Date())) };
+  } catch (err) {
+    result = { ok: false, error: String(err?.stack || err) };
+    console.error("Agenda-meldingen mislukt:", err);
+  }
+  await env.SUBSCRIPTIONS.put("status:lastRun", JSON.stringify({ at: new Date().toISOString(), ms: Date.now() - started, ...result }));
+}
+
 export async function sendDueNotifications(env, nowDate) {
+  const stats = { checked: 0, due: 0, sent: 0, failed: [] };
   let calendar = null; // agenda pas ophalen als iemand een melding nodig heeft
-  const getCalendar = async () => (calendar ??= await fetchCalendar(env.CALENDAR_URL));
+  const getCalendar = async () => (calendar ??= await fetchCalendar(env));
 
   let cursor;
   do {
@@ -113,9 +127,11 @@ export async function sendDueNotifications(env, nowDate) {
     for (const { name } of page.keys) {
       const record = await env.SUBSCRIPTIONS.get(name, "json");
       if (!record?.time) continue; // agenda-meldingen staan uit voor dit abonnement
+      stats.checked++;
 
       const now = localNow(nowDate, record.timezone);
       if (record.lastSent === now.date || now.time < record.time) continue;
+      stats.due++;
 
       const events = eventsOnDate(await getCalendar(), now.date, record.timezone);
       if (events.length) {
@@ -125,13 +141,15 @@ export async function sendDueNotifications(env, nowDate) {
           await env.SUBSCRIPTIONS.delete(name);
           continue;
         }
-        if (!res.ok) continue; // tijdelijke fout: bij de volgende ronde opnieuw proberen
+        if (!res.ok) { stats.failed.push(res.status); continue; } // tijdelijke fout: volgende ronde opnieuw
+        stats.sent++;
       }
       // Opnieuw lezen: de gebruiker kan intussen een instelling hebben veranderd
       const fresh = await env.SUBSCRIPTIONS.get(name, "json");
       if (fresh?.time) await env.SUBSCRIPTIONS.put(name, JSON.stringify({ ...fresh, lastSent: now.date }));
     }
   } while (cursor);
+  return stats;
 }
 
 function vapid(env) {
@@ -165,8 +183,12 @@ export function localNow(date, timeZone) {
   return { date: `${parts.year}-${parts.month}-${parts.day}`, time: `${parts.hour}:${parts.minute}` };
 }
 
-async function fetchCalendar(url) {
-  const res = await fetch(url, { cf: { cacheTtl: 0 } });
+async function fetchCalendar(env) {
+  // Via de directe koppeling met de agenda-worker (CALENDAR in wrangler.toml): een gewone fetch naar
+  // een andere worker van hetzelfde Cloudflare-account via workers.dev geeft een 404.
+  const res = env.CALENDAR
+    ? await env.CALENDAR.fetch(env.CALENDAR_URL)
+    : await fetch(env.CALENDAR_URL, { cf: { cacheTtl: 0 } });
   if (!res.ok) throw new Error(`Agenda ophalen mislukt: HTTP ${res.status}`);
   return parseICS(await res.text());
 }
