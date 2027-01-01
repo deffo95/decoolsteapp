@@ -24,3 +24,8 @@ VAPID_SUBJECT = "https://github.com/deffo95/decoolsteapp"
 ALLOWED_ORIGIN = "*"
 
 # Geheim (niet in dit bestand!): npx wrangler secret put VAPID_PRIVATE_JWK
+
+# Directe koppeling met de agenda-worker (zie fetchCalendar in src/index.js)
+[[services]]
+binding = "CALENDAR"
+service = "winter-rice-f921"
