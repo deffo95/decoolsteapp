@@ -1,4 +1,4 @@
-// Gedeelde hulpfuncties voor pushmeldingen (agenda en Battle Madness).
+// Hulpfuncties voor pushmeldingen (agenda).
 // Eén push-abonnement per telefoon; de push-worker houdt per abonnement bij welke meldingen aan staan.
 
 const PUSH_SERVER_URL = "https://coolsteapp-push.kthnmj5r86.workers.dev";
@@ -44,10 +44,10 @@ const PushClient = {
     return reg.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: base64UrlToBytes(publicKey) });
   },
 
-  // Welke meldingen staan aan voor deze telefoon? → { agenda: "08:00" | null, battleMadness: bool }
+  // Welke meldingen staan aan voor deze telefoon? → { agenda: "08:00" | null }
   async status() {
     const sub = await this.current();
-    if (!sub) return { agenda: null, battleMadness: false };
+    if (!sub) return { agenda: null };
     const res = await this.post("/status", { endpoint: sub.endpoint });
     if (!res.ok) throw new Error(`HTTP ${res.status}`);
     return res.json();
@@ -61,7 +61,7 @@ const PushClient = {
     const res = await this.post("/status", { endpoint: sub.endpoint }).catch(() => null);
     if (!res || !res.ok) return;
     const s = await res.json();
-    if (!s.agenda && !s.battleMadness) await sub.unsubscribe();
+    if (!s.agenda) await sub.unsubscribe();
   },
 
   post(path, body) {

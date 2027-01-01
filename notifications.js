@@ -62,7 +62,7 @@ const DEFAULT_NOTIFY_TIME = "09:00";
         const sub = await PushClient.current();
         if (sub) {
           await PushClient.post("/unsubscribe", { endpoint: sub.endpoint }).catch(() => {});
-          await PushClient.releaseIfUnused(); // Battle Madness-meldingen blijven werken als die aan staan
+          await PushClient.releaseIfUnused();
         }
       } finally {
         render(false);
